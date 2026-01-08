@@ -1,0 +1,23 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Launch Subnet Calculator",
+            "url": "file://${workspaceFolder}/subnet.html",
+            "webRoot": "${workspaceFolder}",
+            "runtimeArgs": [
+                "--disable-background-networking",
+                "--no-first-run"
+            ]
+        },
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Launch Chrome - Local Server",
+            "url": "http://localhost:8080",
+            "webRoot": "${workspaceFolder}"
+        }
+    ]
+}

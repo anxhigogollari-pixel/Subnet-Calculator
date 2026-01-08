@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPv4 Subnet Calculator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 24px; box-shadow: 0 25px 80px rgba(0,0,0,0.35); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 50px; position: relative; }
+        .header h1 { font-size: 2.8em; margin-bottom: 15px; }
+        .header p { opacity: 0.95; font-size: 1.1em; }
+        .features { background: linear-gradient(90deg, #4CAF50, #45a049); color: white; padding: 15px 50px; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 15px; }
+        .feature { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+        .tabs { display: flex; background: #f8f9fa; border-bottom: 2px solid #e0e0e0; }
+        .tab { flex: 1; padding: 20px; text-align: center; cursor: pointer; border: none; background: transparent; font-size: 16px; font-weight: 700; color: #666; transition: all 0.3s; position: relative; }
+        .tab:hover { background: #e9ecef; color: #667eea; }
+        .tab.active { background: white; color: #667eea; }
+        .tab.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #667eea, #764ba2); }
+        .content { padding: 40px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .form-section { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 25px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 700; color: #333; }
+        .form-group input { width: 100%; padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Courier New', monospace; }
+        .form-group input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15); }
+        .quick-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+        .quick-btn { padding: 6px 14px; background: #f0f0f0; border: 2px solid #e0e0e0; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.3s; }
+        .quick-btn:hover { background: #667eea; color: white; border-color: #667eea; }
+        .btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 17px; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); margin-bottom: 12px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5); }
+        .btn-secondary { background: linear-gradient(135deg, #4CAF50, #45a049); }
+        .alert { padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid; display: flex; align-items: center; gap: 10px; }
+        .alert-error { background: #fee; border-color: #f44336; color: #c62828; }
+        .alert-success { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+        .alert-info { background: #e3f2fd; border-color: #2196f3; color: #1565c0; }
+        .result-header { background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); color: white; padding: 20px; border-radius: 10px; margin: 20px 0; }
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin: 20px 0; }
+        .result-card { padding: 20px; border-radius: 10px; border: 3px solid; transition: all 0.3s; }
+        .result-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .result-card.blue { background: #e3f2fd; border-color: #2196f3; }
+        .result-card.purple { background: #f3e5f5; border-color: #9c27b0; }
+        .result-card.green { background: #e8f5e9; border-color: #4caf50; }
+        .result-card.orange { background: #fff3e0; border-color: #ff9800; }
+        .result-card.indigo { background: #e8eaf6; border-color: #3f51b5; }
+        .result-card.pink { background: #fce4ec; border-color: #e91e63; }
+        .result-card.teal { background: #e0f2f1; border-color: #009688; }
+        .result-label { font-size: 11px; font-weight: 700; margin-bottom: 6px; opacity: 0.8; text-transform: uppercase; }
+        .result-value { font-size: 20px; font-weight: 800; font-family: 'Courier New', monospace; }
+        .binary-section { background: #f5f5f5; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #ddd; }
+        .binary-row { display: flex; justify-content: space-between; padding: 10px; margin: 5px 0; background: white; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 14px; }
+        .subnet-card { background: white; border: 3px solid #e0e0e0; border-radius: 10px; padding: 20px; margin: 15px 0; transition: all 0.3s; }
+        .subnet-card:hover { border-color: #667eea; box-shadow: 0 8px 20px rgba(102, 126, 234, 0.25); }
+        .subnet-header { display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 2px solid #f0f0f0; }
+        .subnet-title { font-size: 20px; font-weight: 800; }
+        .subnet-cidr { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 6px 16px; border-radius: 20px; font-weight: 700; }
+        .subnet-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .subnet-detail { padding: 10px; background: #f8f9fa; border-radius: 6px; }
+        .detail-label { font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+        .detail-value { font-weight: 700; font-family: 'Courier New', monospace; font-size: 15px; }
+        .export-btns { display: flex; gap: 12px; margin: 20px 0; }
+        .export-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+        .export-csv { background: #4CAF50; color: white; }
+        .export-pdf { background: #f44336; color: white; }
+        .export-json { background: #2196F3; color: white; }
+        .export-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .vlsm-section { background: #fff9e6; padding: 25px; border-radius: 10px; margin: 20px 0; border: 3px solid #ffc107; }
+        .vlsm-req { display: flex; gap: 12px; margin: 12px 0; align-items: center; }
+        .vlsm-req input { flex: 1; padding: 10px; border: 2px solid #ffb300; border-radius: 6px; }
+        .vlsm-req button { padding: 10px 16px; background: #f44336; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .footer { background: linear-gradient(135deg, #2c3e50, #34495e); color: white; padding: 30px; text-align: center; }
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .comparison-table th { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px; font-weight: 700; }
+        .comparison-table td { padding: 12px; border-bottom: 1px solid #e0e0e0; text-align: center; }
+        .comparison-table tr:hover { background: #f8f9fa; }
+        @media (max-width: 768px) { .header h1 { font-size: 2em; } .content { padding: 20px; } .form-section { grid-template-columns: 1fr; } .result-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌐 IPv4 Subnet Calculator</h1>
+            <p>Kalkulatori më i Avancuar i Rrjetave TCP/IP | VLSM, Binary & Export</p>
+        </div>
+
+        <div class="features">
+            <div class="feature">✅ Subnetting</div>
+            <div class="feature">✅ VLSM</div>
+            <div class="feature">✅ Binary</div>
+            <div class="feature">✅ Export</div>
+            <div class="feature">✅ Krahasim</div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(0)">📊 IP + Mask</button>
+            <button class="tab" onclick="switchTab(1)">🔌 Network ID</button>
+            <button class="tab" onclick="switchTab(2)">🔀 Subnetting</button>
+            <button class="tab" onclick="switchTab(3)">🎯 VLSM</button>
+        </div>
+
+        <div class="content">
+            <div id="error-container"></div>
+
+            <div class="tab-content active" id="tab1">
+                <div class="form-section">
+                    <div>
+                        <div class="form-group">
+                            <label>IP Adresa</label>
+                            <input type="text" id="ip1" value="192.168.1.100">
+                        </div>
+                        <div class="form-group">
+                            <label>Subnet Mask</label>
+                            <input type="text" id="mask1" value="255.255.255.0">
+                            <div class="quick-btns">
+                                <button class="quick-btn" onclick="setMask('255.255.255.0')">/24</button>
+                                <button class="quick-btn" onclick="setMask('255.255.255.128')">/25</button>
+                                <button class="quick-btn" onclick="setMask('255.255.255.192')">/26</button>
+                                <button class="quick-btn" onclick="setMask('255.255.0.0')">/16</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-info">💡 Kalkulo Network ID, Broadcast, Range IP dhe Binary conversion</div>
+                </div>
+                <button class="btn" onclick="calculateSingleIP()">🔍 Kalkulo</button>
+                <button class="btn btn-secondary" onclick="compareWithOtherMasks()">📊 Krahaso me Masks të Tjera</button>
+                <div id="results1"></div>
+            </div>
+
+            <div class="tab-content" id="tab2">
+                <div class="form-section">
+                    <div>
+                        <div class="form-group">
+                            <label>Network ID</label>
+                            <input type="text" id="networkID" value="192.168.10.0">
+                        </div>
+                        <div class="form-group">
+                            <label>CIDR</label>
+                            <input type="number" id="cidr" value="24" min="0" max="32">
+                            <div class="quick-btns">
+                                <button class="quick-btn" onclick="setCIDR(8)">/8</button>
+                                <button class="quick-btn" onclick="setCIDR(16)">/16</button>
+                                <button class="quick-btn" onclick="setCIDR(24)">/24</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-info">💡 Merr info të plotë për rrjetin</div>
+                </div>
+                <button class="btn" onclick="calculateFromNetworkID()">🔍 Kalkulo</button>
+                <div id="results2"></div>
+            </div>
+
+            <div class="tab-content" id="tab3">
+                <div class="form-section">
+                    <div>
+                        <div class="form-group">
+                            <label>Network ID</label>
+                            <input type="text" id="subnetNetwork" value="192.168.10.0">
+                        </div>
+                        <div class="form-group">
+                            <label>CIDR</label>
+                            <input type="number" id="subnetCIDR" value="24" min="0" max="30">
+                        </div>
+                        <div class="form-group">
+                            <label>Numri Subneteve</label>
+                            <input type="number" id="numSubnets" value="4" min="2">
+                            <div class="quick-btns">
+                                <button class="quick-btn" onclick="setSubnets(2)">2</button>
+                                <button class="quick-btn" onclick="setSubnets(4)">4</button>
+                                <button class="quick-btn" onclick="setSubnets(8)">8</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-info">💡 Ndaj rrjetin në subnete më të vogla</div>
+                </div>
+                <button class="btn" onclick="calculateSubnets()">🔀 Gjenero</button>
+                <div id="results3"></div>
+            </div>
+
+            <div class="tab-content" id="tab4">
+                <div class="alert alert-info">🎯 VLSM (Variable Length Subnet Masking) optimizon IP addresses duke krijuar subnete me madhësi të ndryshme bazuar në kërkesat reale</div>
+                <div class="form-group">
+                    <label>Network ID Bazë</label>
+                    <input type="text" id="vlsmNetwork" value="192.168.1.0">
+                </div>
+                <div class="form-group">
+                    <label>CIDR Bazë</label>
+                    <input type="number" id="vlsmCIDR" value="24" min="8" max="30">
+                </div>
+                <div class="vlsm-section" id="vlsmRequirements">
+                    <h4 style="margin-bottom: 15px; color: #f57c00;">📋 Kërkesat për Hostë (Departments/VLANs)</h4>
+                    <div class="vlsm-req">
+                        <input type="text" placeholder="Emri Departamentit" class="dept-name" value="IT Department">
+                        <input type="number" placeholder="Nr. Hostesh" class="dept-hosts" value="50" min="1">
+                        <button onclick="removeVLSM(this)">❌</button>
+                    </div>
+                    <div class="vlsm-req">
+                        <input type="text" class="dept-name" value="Sales">
+                        <input type="number" class="dept-hosts" value="30" min="1">
+                        <button onclick="removeVLSM(this)">❌</button>
+                    </div>
+                    <div class="vlsm-req">
+                        <input type="text" class="dept-name" value="HR">
+                        <input type="number" class="dept-hosts" value="10" min="1">
+                        <button onclick="removeVLSM(this)">❌</button>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="addVLSM()">➕ Shto Departament</button>
+                <button class="btn" onclick="calculateVLSM()">🎯 Kalkulo VLSM</button>
+                <div id="results4"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <h3>IPv4 Subnet Calculator © 2026</h3>
+            <p style="margin-top: 10px; font-size: 14px; opacity: 0.8;">Projekti i Rrjetave TCP/IP</p>
+        </div>
+    </div>
+
+    <script>
+        let currentResults = null;
+
+        function isValidIP(ip) {
+            const regex = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+            if (!regex.test(ip)) return false;
+            return ip.split('.').every(p => parseInt(p) >= 0 && parseInt(p) <= 255);
+        }
+
+        function ipToBinary(ip) {
+            return ip.split('.').map(o => parseInt(o).toString(2).padStart(8, '0')).join('.');
+        }
+
+        function cidrToMask(cidr) {
+            const mask = '1'.repeat(cidr) + '0'.repeat(32 - cidr);
+            return [0,8,16,24].map(i => parseInt(mask.slice(i, i+8), 2)).join('.');
+        }
+
+        function maskToCIDR(mask) {
+            return mask.split('.').map(o => parseInt(o).toString(2).padStart(8, '0')).join('').split('1').length - 1;
+        }
+
+        function calculateNetworkID(ip, mask) {
+            return ip.split('.').map((p, i) => parseInt(p) & parseInt(mask.split('.')[i])).join('.');
+        }
+
+        function calculateBroadcastID(networkID, cidr) {
+            // Get the actual subnet mask
+            const subnetMask = cidrToMask(cidr).split('.').map(Number);
+            // Calculate wildcard (invert the subnet mask: 255 - octet)
+            const wildcard = subnetMask.map(octet => 255 - octet);
+            // Perform bitwise OR between network ID and wildcard to get broadcast
+            const result = networkID.split('.').map((part, i) => {
+                return (parseInt(part) | wildcard[i]).toString();
+            }).join('.');
+            return result;
+        }
+
+        function showError(msg) {
+            document.getElementById('error-container').innerHTML = `<div class="alert alert-error">⚠️ ${msg}</div>`;
+            setTimeout(() => document.getElementById('error-container').innerHTML = '', 5000);
+        }
+
+        function showSuccess() {
+            document.getElementById('error-container').innerHTML = '<div class="alert alert-success">✅ Kalkulimi u krye me sukses!</div>';
+            setTimeout(() => document.getElementById('error-container').innerHTML = '', 3000);
+        }
+
+        function switchTab(index) {
+            document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === index));
+            document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === index));
+            ['results1','results2','results3','results4'].forEach(id => document.getElementById(id).innerHTML = '');
+            document.getElementById('error-container').innerHTML = '';
+        }
+
+        function setMask(m) { document.getElementById('mask1').value = m; }
+        function setCIDR(c) { document.getElementById('cidr').value = c; }
+        function setSubnets(n) { document.getElementById('numSubnets').value = n; }
+
+        function calculateSingleIP() {
+            const ip = document.getElementById('ip1').value.trim();
+            const mask = document.getElementById('mask1').value.trim();
+            if (!isValidIP(ip) || !isValidIP(mask)) return showError('IP adresa ose Subnet Mask e pavlefshme!');
+
+            const cidr = maskToCIDR(mask);
+            
+            // Validate CIDR value
+            if (cidr < 0 || cidr > 32) {
+                return showError('Subnet Mask i pavlefshëm!');
+            }
+
+            const networkID = calculateNetworkID(ip, mask);
+            const broadcastID = calculateBroadcastID(networkID, cidr);
+            const totalHosts = Math.pow(2, 32 - cidr);
+            const usableHosts = totalHosts - 2;
+            
+            // Calculate first and last IPs properly
+            const networkParts = networkID.split('.').map(Number);
+            const broadcastParts = broadcastID.split('.').map(Number);
+            
+            // First IP is network + 1 (only change last octet for /31 and /32)
+            const firstIP = [...networkParts];
+            firstIP[3] = (firstIP[3] + 1) % 256;
+            
+            // Last IP is broadcast - 1 (only change last octet for /31 and /32)
+            const lastIP = [...broadcastParts];
+            lastIP[3] = (lastIP[3] - 1 + 256) % 256;
+
+            currentResults = { ip, mask, cidr, networkID, broadcastID, firstIP: firstIP.join('.'), lastIP: lastIP.join('.'), totalHosts, usableHosts };
+            showSuccess();
+
+            document.getElementById('results1').innerHTML = `
+                <div class="result-header"><h3>✅ Rezultatet e Kalkulimit</h3></div>
+                <div class="result-grid">
+                    <div class="result-card blue"><div class="result-label">Network ID</div><div class="result-value">${networkID}/${cidr}</div></div>
+                    <div class="result-card purple"><div class="result-label">Broadcast ID</div><div class="result-value">${broadcastID}</div></div>
+                    <div class="result-card green"><div class="result-label">First Usable IP</div><div class="result-value">${firstIP.join('.')}</div></div>
+                    <div class="result-card orange"><div class="result-label">Last Usable IP</div><div class="result-value">${lastIP.join('.')}</div></div>
+                    <div class="result-card indigo"><div class="result-label">Usable Hosts</div><div class="result-value">${usableHosts.toLocaleString()}</div></div>
+                    <div class="result-card pink"><div class="result-label">Total Addresses</div><div class="result-value">${totalHosts.toLocaleString()}</div></div>
+                </div>
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="margin-bottom: 15px; font-size: 18px;">🏠 Host Information</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                            <div style="font-size: 12px; opacity: 0.9; margin-bottom: 8px;">TOTAL HOSTS</div>
+                            <div style="font-size: 28px; font-weight: 800;">${totalHosts.toLocaleString()}</div>
+                            <div style="font-size: 11px; opacity: 0.8; margin-top: 5px;">2^(32-${cidr}) = ${totalHosts}</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                            <div style="font-size: 12px; opacity: 0.9; margin-bottom: 8px;">USABLE HOSTS</div>
+                            <div style="font-size: 28px; font-weight: 800;">${usableHosts.toLocaleString()}</div>
+                            <div style="font-size: 11px; opacity: 0.8; margin-top: 5px;">Total - Network - Broadcast</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                            <div style="font-size: 12px; opacity: 0.9; margin-bottom: 8px;">SUBNET MASK</div>
+                            <div style="font-size: 18px; font-weight: 800; font-family: 'Courier New', monospace;">${mask}</div>
+                            <div style="font-size: 11px; opacity: 0.8; margin-top: 5px;">/${cidr}</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid rgba(255,255,255,0.2);">
+                        <h5 style="margin-bottom: 12px; font-size: 14px;">📊 Host Breakdown</h5>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 12px;">
+                            <div style="background: rgba(255,255,255,0.15); padding: 10px; border-radius: 6px; text-align: center;">
+                                <div style="font-weight: 700; margin-bottom: 5px;">Network Address</div>
+                                <div style="font-family: 'Courier New', monospace; font-size: 11px;">${networkID}</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.15); padding: 10px; border-radius: 6px; text-align: center;">
+                                <div style="font-weight: 700; margin-bottom: 5px;">Usable IPs</div>
+                                <div style="font-family: 'Courier New', monospace; font-size: 11px;">${usableHosts.toLocaleString()} Hosts</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.15); padding: 10px; border-radius: 6px; text-align: center;">
+                                <div style="font-weight: 700; margin-bottom: 5px;">Broadcast Address</div>
+                                <div style="font-family: 'Courier New', monospace; font-size: 11px;">${broadcastID}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="binary-section">
+                    <h4 style="margin-bottom: 15px;">🔢 Binary Representation</h4>
+                    <div class="binary-row"><span style="font-weight: 700;">IP Address:</span><span style="color:#2196f3">${ipToBinary(ip)}</span></div>
+                    <div class="binary-row"><span style="font-weight: 700;">Subnet Mask:</span><span style="color:#9c27b0">${ipToBinary(mask)}</span></div>
+                    <div class="binary-row"><span style="font-weight: 700;">Network ID:</span><span style="color:#4caf50">${ipToBinary(networkID)}</span></div>
+                </div>
+                <div class="export-btns">
+                    <button class="export-btn export-csv" onclick="exportCSV()">📄 Export CSV</button>
+                    <button class="export-btn export-json" onclick="exportJSON()">📋 Export JSON</button>
+                    <button class="export-btn export-pdf" onclick="exportPDF()">📕 Export TXT</button>
+                </div>
+            `;
+        }
+
+        function calculateFromNetworkID() {
+            const networkID = document.getElementById('networkID').value.trim();
+            const cidr = parseInt(document.getElementById('cidr').value);
+            if (!isValidIP(networkID) || cidr < 0 || cidr > 32) return showError('Network ID ose CIDR i pavlefshëm!');
+
+            const mask = cidrToMask(cidr);
+            const broadcastID = calculateBroadcastID(networkID, cidr);
+            const totalHosts = Math.pow(2, 32 - cidr);
+            const usableHosts = totalHosts - 2;
+            
+            // Calculate first and last IPs properly
+            const networkParts = networkID.split('.').map(Number);
+            const broadcastParts = broadcastID.split('.').map(Number);
+            
+            const firstIP = [...networkParts];
+            firstIP[3] = (firstIP[3] + 1) % 256;
+            
+            const lastIP = [...broadcastParts];
+            lastIP[3] = (lastIP[3] - 1 + 256) % 256;
+
+            showSuccess();
+            document.getElementById('results2').innerHTML = `
+                <div class="result-header"><h3>✅ Informacion për Rrjetin</h3></div>
+                <div class="result-grid">
+                    <div class="result-card blue"><div class="result-label">Network ID</div><div class="result-value">${networkID}/${cidr}</div></div>
+                    <div class="result-card purple"><div class="result-label">Subnet Mask</div><div class="result-value">${mask}</div></div>
+                    <div class="result-card orange"><div class="result-label">Broadcast ID</div><div class="result-value">${broadcastID}</div></div>
+                    <div class="result-card indigo"><div class="result-label">Usable Hosts</div><div class="result-value">${usableHosts.toLocaleString()}</div></div>
+                </div>
+                <div class="result-card green" style="margin-top: 15px;">
+                    <div class="result-label">IP Address Range</div>
+                    <div class="result-value">${firstIP.join('.')} → ${lastIP.join('.')}</div>
+                </div>
+            `;
+        }
+
+        function calculateSubnets() {
+            const networkInput = document.getElementById('subnetNetwork').value.trim();
+            const cidr = parseInt(document.getElementById('subnetCIDR').value);
+            const numSubnets = parseInt(document.getElementById('numSubnets').value);
+            if (!isValidIP(networkInput) || cidr < 0 || cidr > 30 || numSubnets < 2) return showError('Të dhëna të pavlefshme!');
+
+            // First, calculate the actual network ID from the input (apply subnet mask)
+            const subnetMask = cidrToMask(cidr);
+            const actualNetworkID = calculateNetworkID(networkInput, subnetMask);
+            
+            const bitsNeeded = Math.ceil(Math.log2(numSubnets));
+            const newCIDR = cidr + bitsNeeded;
+            if (newCIDR > 30) return showError('Numri i subneteve është shumë i madh për këtë rrjet!');
+
+            const subnetSize = Math.pow(2, 32 - newCIDR);
+            const subnets = [];
+            const baseIP = actualNetworkID.split('.').map(Number);
+
+            for (let i = 0; i < numSubnets; i++) {
+                // Calculate subnet address by incrementing the base IP
+                const subnetIP = [...baseIP];
+                const increment = i * subnetSize;
+                
+                // Add increment properly across octets
+                subnetIP[3] += increment % 256;
+                subnetIP[2] += Math.floor(increment / 256) % 256;
+                subnetIP[1] += Math.floor(increment / 65536) % 256;
+                subnetIP[0] += Math.floor(increment / 16777216);
+                
+                // Normalize octets
+                for (let j = 3; j > 0; j--) {
+                    if (subnetIP[j] > 255) {
+                        subnetIP[j - 1] += Math.floor(subnetIP[j] / 256);
+                        subnetIP[j] %= 256;
+                    }
+                }
+                
+                const subnetNetwork = subnetIP.join('.');
+                const subnetBroadcast = calculateBroadcastID(subnetNetwork, newCIDR);
+                
+                // Calculate first and last IPs
+                const firstIPParts = [...subnetIP];
+                firstIPParts[3] = (firstIPParts[3] + 1) % 256;
+                
+                const broadcastParts = subnetBroadcast.split('.').map(Number);
+                const lastIPParts = [...broadcastParts];
+                lastIPParts[3] = (lastIPParts[3] - 1 + 256) % 256;
+
+                subnets.push({
+                    subnet: i + 1,
+                    networkID: subnetNetwork,
+                    cidr: newCIDR,
+                    mask: cidrToMask(newCIDR),
+                    broadcastID: subnetBroadcast,
+                    firstIP: firstIPParts.join('.'),
+                    lastIP: lastIPParts.join('.'),
+                    usableHosts: subnetSize - 2
+                });
+            }
+
+            showSuccess();
+            let html = `<div class="result-header"><h3>✅ ${numSubnets} Subnete të Gjeneruara</h3><p style="margin-top: 8px;">Rrjeti origjinal: ${actualNetworkID}/${cidr} → CIDR i ri: /${newCIDR}</p></div>`;
+            
+            subnets.forEach(subnet => {
+                html += `
+                    <div class="subnet-card">
+                        <div class="subnet-header">
+                            <div class="subnet-title">Subnet ${subnet.subnet}</div>
+                            <div class="subnet-cidr">/${subnet.cidr}</div>
+                        </div>
+                        <div class="subnet-details">
+                            <div class="subnet-detail">
+                                <div class="detail-label">Network ID</div>
+                                <div class="detail-value">${subnet.networkID}</div>
+                            </div>
+                            <div class="subnet-detail">
+                                <div class="detail-label">Subnet Mask</div>
+                                <div class="detail-value">${subnet.mask}</div>
+                            </div>
+                            <div class="subnet-detail">
+                                <div class="detail-label">Broadcast</div>
+                                <div class="detail-value">${subnet.broadcastID}</div>
+                            </div>
+                            <div class="subnet-detail">
+                                <div class="detail-label">First IP</div>
+                                <div class="detail-value">${subnet.firstIP}</div>
+                            </div>
+                            <div class="subnet-detail">
+                                <div class="detail-label">Last IP</div>
+                                <div class="detail-value">${subnet.lastIP}</div>
+                            </div>
+                            <div class="subnet-detail">
+                                <div class="detail-label">Usable Hosts</div>
+                                <div class="detail-value">${subnet.usableHosts.toLocaleString()}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '<div class="export-btns"><button class="export-btn export-csv" onclick="exportSubnetsCSV()">📄 Export CSV</button><button class="export-btn export-json" onclick="exportSubnetsJSON()">📋 Export JSON</button></div>';
+            document.getElementById('results3').innerHTML = html;
+        }
+
+        function calculateVLSM() {
+            try {
+                const vlsmNetwork = document.getElementById('vlsmNetwork').value.trim();
+                const vlsmCIDR = parseInt(document.getElementById('vlsmCIDR').value);
+                
+                if (!isValidIP(vlsmNetwork) || vlsmCIDR < 8 || vlsmCIDR > 30) {
+                    return showError('Network ID ose CIDR i pavlefshëm!');
+                }
+
+                const deptInputs = document.querySelectorAll('.vlsm-req');
+                if (deptInputs.length === 0) return showError('Shtoni të paktën një departament!');
+
+                const requirements = [];
+                deptInputs.forEach(req => {
+                    const name = req.querySelector('.dept-name').value.trim();
+                    const hosts = parseInt(req.querySelector('.dept-hosts').value);
+                    if (name && hosts > 0) {
+                        requirements.push({ name, hosts });
+                    }
+                });
+
+                if (requirements.length === 0) return showError('Të dhënat për departamente janë të pavlefshme!');
+
+                // Sort by hosts descending for proper VLSM allocation
+                requirements.sort((a, b) => b.hosts - a.hosts);
+
+                let currentIP = vlsmNetwork.split('.').map(Number);
+                let currentCIDR = vlsmCIDR;
+                const vlsmSubnets = [];
+
+                for (const req of requirements) {
+                    const bitsNeeded = Math.ceil(Math.log2(req.hosts + 2)); // +2 for network and broadcast
+                    const requiredCIDR = 32 - bitsNeeded;
+                    
+                    if (requiredCIDR < vlsmCIDR) {
+                        return showError(`Nuk mund të shpërnda ${req.name} - nuk ka hapësirë adresash!`);
+                    }
+                    
+                    const subnetNetwork = currentIP.join('.');
+                    const subnetBroadcast = calculateBroadcastID(subnetNetwork, requiredCIDR);
+                    const subnetSize = Math.pow(2, 32 - requiredCIDR);
+                    
+                    const firstIP = [...currentIP];
+                    firstIP[3] += 1;
+                    const broadcastParts = subnetBroadcast.split('.').map(Number);
+                    const lastIP = [...broadcastParts];
+                    lastIP[3] -= 1;
+
+                    vlsmSubnets.push({
+                        name: req.name,
+                        requiredHosts: req.hosts,
+                        networkID: subnetNetwork,
+                        cidr: requiredCIDR,
+                        mask: cidrToMask(requiredCIDR),
+                        broadcastID: subnetBroadcast,
+                        firstIP: firstIP.join('.'),
+                        lastIP: lastIP.join('.'),
+                        usableHosts: subnetSize - 2,
+                        totalAddresses: subnetSize
+                    });
+
+                    // Move to next subnet
+                    const increment = subnetSize;
+                    currentIP[3] += increment % 256;
+                    currentIP[2] += Math.floor(increment / 256) % 256;
+                    currentIP[1] += Math.floor(increment / 65536) % 256;
+                    currentIP[0] += Math.floor(increment / 16777216);
+
+                    // Normalize IP
+                    for (let i = 3; i > 0; i--) {
+                        if (currentIP[i] > 255) {
+                            currentIP[i - 1] += Math.floor(currentIP[i] / 256);
+                            currentIP[i] %= 256;
+                        }
+                    }
+                }
+
+                showSuccess();
+                let html = `<div class="result-header"><h3>✅ VLSM Allocation</h3><p style="margin-top: 8px;">Base Network: ${vlsmNetwork}/${vlsmCIDR}</p></div>`;
+                
+                vlsmSubnets.forEach((subnet, idx) => {
+                    html += `
+                        <div class="subnet-card">
+                            <div class="subnet-header">
+                                <div class="subnet-title">${subnet.name}</div>
+                                <div class="subnet-cidr">/${subnet.cidr}</div>
+                            </div>
+                            <div class="subnet-details">
+                                <div class="subnet-detail">
+                                    <div class="detail-label">Required Hosts</div>
+                                    <div class="detail-value">${subnet.requiredHosts}</div>
+                                </div>
+                                <div class="subnet-detail">
+                                    <div class="detail-label">Network ID</div>
+                                    <div class="detail-value">${subnet.networkID}</div>
+                                </div>
+                                <div class="subnet-detail">
+                                    <div class="detail-label">Subnet Mask</div>
+                                    <div class="detail-value">${subnet.mask}</div>
+                                </div>
+                                <div class="subnet-detail">
+                                    <div class="detail-label">Broadcast</div>
+                                    <div class="detail-value">${subnet.broadcastID}</div>
+                                </div>
+                                <div class="subnet-detail">
+                                    <div class="detail-label">Usable Hosts</div>
+                                    <div class="detail-value">${subnet.usableHosts.toLocaleString()}</div>
+                                </div>
+                                <div class="subnet-detail">
+                                    <div class="detail-label">IP Range</div>
+                                    <div class="detail-value">${subnet.firstIP} - ${subnet.lastIP}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '<div class="export-btns"><button class="export-btn export-csv" onclick="exportVLSMCSV()">📄 Export CSV</button><button class="export-btn export-json" onclick="exportVLSMJSON()">📋 Export JSON</button></div>';
+                document.getElementById('results4').innerHTML = html;
+            } catch (error) {
+                showError('Gabim në llogaritje: ' + error.message);
+            }
+        }
+
+        function compareWithOtherMasks() {
+            const ip = document.getElementById('ip1').value.trim();
+            const currentMask = document.getElementById('mask1').value.trim();
+            
+            if (!isValidIP(ip) || !isValidIP(currentMask)) {
+                return showError('IP adresa ose Subnet Mask e pavlefshme!');
+            }
+
+            const currentCIDR = maskToCIDR(currentMask);
+            const commonMasks = [8, 16, 24, 25, 26, 27, 28, 29, 30];
+            let html = `
+                <div class="result-header"><h3>📊 Krahasim me Masks të Ndryshme</h3><p style="margin-top: 8px;">IP: ${ip}</p></div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>CIDR</th>
+                            <th>Subnet Mask</th>
+                            <th>Network ID</th>
+                            <th>Broadcast</th>
+                            <th>Usable Hosts</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            commonMasks.forEach(cidr => {
+                const mask = cidrToMask(cidr);
+                const networkID = calculateNetworkID(ip, mask);
+                const broadcastID = calculateBroadcastID(networkID, cidr);
+                const usableHosts = Math.pow(2, 32 - cidr) - 2;
+                const status = cidr === currentCIDR ? '✅ Active' : '⭕ Available';
+
+                html += `
+                    <tr>
+                        <td>/${cidr}</td>
+                        <td>${mask}</td>
+                        <td>${networkID}</td>
+                        <td>${broadcastID}</td>
+                        <td>${usableHosts.toLocaleString()}</td>
+                        <td>${status}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            showSuccess();
+            document.getElementById('results1').innerHTML = html;
+        }
+
+        function addVLSM() {
+            const vlsmReq = document.getElementById('vlsmRequirements');
+            const newReq = document.createElement('div');
+            newReq.className = 'vlsm-req';
+            newReq.innerHTML = `
+                <input type="text" placeholder="Emri Departamentit" class="dept-name">
+                <input type="number" placeholder="Nr. Hostesh" class="dept-hosts" value="1" min="1">
+                <button onclick="removeVLSM(this)">❌</button>
+            `;
+            vlsmReq.appendChild(newReq);
+        }
+
+        function removeVLSM(btn) {
+            btn.parentElement.remove();
+        }
+
+        function exportCSV() {
+            if (!currentResults) return showError('Nuk ka rezultatesh për të eksportuar!');
+            
+            const csv = `Network Information\n
+IP Address,${currentResults.ip}
+Subnet Mask,${currentResults.mask}
+Network ID,${currentResults.networkID}
+Broadcast ID,${currentResults.broadcastID}
+CIDR,/${currentResults.cidr}
+First Usable IP,${currentResults.firstIP}
+Last Usable IP,${currentResults.lastIP}
+Usable Hosts,${currentResults.usableHosts}
+Total Addresses,${currentResults.totalHosts}`;
+
+            downloadFile(csv, 'subnet_info.csv', 'text/csv');
+        }
+
+        function exportJSON() {
+            if (!currentResults) return showError('Nuk ka rezultatesh për të eksportuar!');
+            
+            const json = JSON.stringify(currentResults, null, 2);
+            downloadFile(json, 'subnet_info.json', 'application/json');
+        }
+
+        function exportPDF() {
+            if (!currentResults) return showError('Nuk ka rezultatesh për të eksportuar!');
+            
+            const txt = `IPv4 SUBNET CALCULATOR - RESULTS
+=====================================
+Generated: ${new Date().toLocaleString()}
+
+IP Address: ${currentResults.ip}
+Subnet Mask: ${currentResults.mask}
+Network ID: ${currentResults.networkID}/${currentResults.cidr}
+Broadcast ID: ${currentResults.broadcastID}
+First Usable IP: ${currentResults.firstIP}
+Last Usable IP: ${currentResults.lastIP}
+Usable Hosts: ${currentResults.usableHosts}
+Total Addresses: ${currentResults.totalHosts}
+
+Binary Representation:
+IP: ${ipToBinary(currentResults.ip)}
+Mask: ${ipToBinary(currentResults.mask)}
+Network: ${ipToBinary(currentResults.networkID)}
+`;
+
+            downloadFile(txt, 'subnet_info.txt', 'text/plain');
+        }
+
+        function exportSubnetsCSV() {
+            const results = document.getElementById('results3').innerText;
+            downloadFile(results, 'subnets.csv', 'text/csv');
+        }
+
+        function exportSubnetsJSON() {
+            const results = document.getElementById('results3').innerText;
+            downloadFile(results, 'subnets.json', 'application/json');
+        }
+
+        function exportVLSMCSV() {
+            const results = document.getElementById('results4').innerText;
+            downloadFile(results, 'vlsm.csv', 'text/csv');
+        }
+
+        function exportVLSMJSON() {
+            const results = document.getElementById('results4').innerText;
+            downloadFile(results, 'vlsm.json', 'application/json');
+        }
+
+        function downloadFile(content, filename, type) {
+            const element = document.createElement('a');
+            element.setAttribute('href', `data:${type};charset=utf-8,` + encodeURIComponent(content));
+            element.setAttribute('download', filename);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+    </script>
+</body>
+</html>
